@@ -21,9 +21,7 @@ def get_database_session():
 def load_data():
     conn = get_database_session()
     cur = conn.cursor()
-    cur.execute(
-        "SELECT timestamp, price FROM day_ahead ORDER BY timestamp ASC"
-    )
+    cur.execute("SELECT timestamp, price FROM day_ahead ORDER BY timestamp ASC")
     results = cur.fetchall()
     try:
         conn.close()
@@ -81,7 +79,9 @@ next_price = (
     .sort_values(by="timestamp", ascending=True)
     .iloc[0]["working_price"]
 )
-tomorrow = datetime.combine(date.today(), time(12, 0, 0), tzinfo=ZoneInfo("Europe/Berlin")) + timedelta(hours=24)
+tomorrow = datetime.combine(
+    date.today(), time(12, 0, 0), tzinfo=ZoneInfo("Europe/Berlin")
+) + timedelta(hours=24)
 data_tomorrow_available = not data[data["timestamp"] > tomorrow].empty
 if data_tomorrow_available:
     st.success("Data for the next day is available.")
@@ -90,7 +90,7 @@ else:
 
 st.metric(
     "Current Price",
-    value=str(current_price) + " ct",
+    value=str(round(current_price, 2)) + " ct",
     delta=round(current_price - previous_price, 2),
     delta_color="inverse",
     delta_description="vs. 15 min ago",
@@ -114,16 +114,33 @@ else:
     st.markdown(
         f":alarm_clock: Next cheapest price in {str(timedelta(minutes=time_to_wait))[:-3]} hours."
     )
-data_for_chart = data[data["timestamp"] > datetime.combine(date.today(), time(0, 0, 0), tzinfo=ZoneInfo("Europe/Berlin"))].sort_values(
-    by="timestamp", ascending=True
-)
+data_for_chart = data[
+    data["timestamp"]
+    > datetime.combine(date.today(), time(0, 0, 0), tzinfo=ZoneInfo("Europe/Berlin"))
+].sort_values(by="timestamp", ascending=True)
 if data_tomorrow_available:
-    st.subheader("Price on " + str(current_time.strftime("%d.%m.%Y") + " and " + str((current_time + timedelta(days=1)).strftime("%d.%m.%Y"))))
+    st.subheader(
+        "Price on "
+        + str(
+            current_time.strftime("%d.%m.%Y")
+            + " and "
+            + str((current_time + timedelta(days=1)).strftime("%d.%m.%Y"))
+        )
+    )
 else:
     st.subheader("Price on " + str(current_time.strftime("%d.%m.%Y")))
 data_for_chart["ceiling"] = st.secrets["MAX_COSTS"]
-st.line_chart(data_for_chart[["timestamp", "price", "working_price", "ceiling"]], x="timestamp", x_label="Time", y_label="Price")
+st.line_chart(
+    data_for_chart[["timestamp", "price", "working_price", "ceiling"]],
+    x="timestamp",
+    x_label="Time",
+    y_label="Price",
+)
 with st.expander("Raw data"):
-    st.dataframe(data_for_chart)
+    st.dataframe(
+        data_for_chart[["timestamp", "price", "working_price"]]
+        .sort_values(by="timestamp", ascending=True)
+        .reset_index(drop=True)
+    )
 with st.expander("Historical data"):
     st.line_chart(data, x="timestamp", y="price", x_label="Time", y_label="Price")
