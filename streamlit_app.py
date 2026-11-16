@@ -118,6 +118,7 @@ data_for_chart = data[
     data["timestamp"]
     > datetime.combine(date.today(), time(0, 0, 0), tzinfo=ZoneInfo("Europe/Berlin"))
 ].sort_values(by="timestamp", ascending=True)
+data_for_chart["price"] = (data_for_chart["price"] / 10.0).round(2)
 if data_tomorrow_available:
     st.subheader(
         "Price on "
