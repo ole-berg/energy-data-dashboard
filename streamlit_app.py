@@ -135,7 +135,7 @@ st.line_chart(
     data_for_chart[["timestamp", "price", "working_price", "ceiling"]],
     x="timestamp",
     x_label="Time",
-    y_label="Price",
+    y_label="Price in ct/kWh",
 )
 with st.expander("Raw data"):
     st.dataframe(
